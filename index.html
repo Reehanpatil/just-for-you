@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Just for You 💖</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        background: linear-gradient(
+          135deg,
+          #ff6b8a 0%,
+          #ff4d6d 25%,
+          #c9184a 50%,
+          #a4133c 75%,
+          #800f2f 100%
+        );
+        font-family: "Georgia", serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        overflow-x: hidden;
+        position: relative;
+      }
+
+      .hearts-container {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 0;
+        overflow: hidden;
+      }
+
+      .floating-heart {
+        position: absolute;
+        bottom: -60px;
+        animation: floatUp linear infinite;
+        opacity: 0;
+        font-size: 20px;
+        user-select: none;
+      }
+
+      @keyframes floatUp {
+        0% {
+          transform: translateY(0) rotate(0deg);
+          opacity: 0;
+        }
+        10% {
+          opacity: 0.8;
+        }
+        80% {
+          opacity: 0.6;
+        }
+        100% {
+          transform: translateY(-110vh) rotate(360deg);
+          opacity: 0;
+        }
+      }
+
+      header {
+        z-index: 10;
+        padding: 18px 24px 10px;
+        text-align: center;
+        width: 100%;
+      }
+      header p {
+        color: rgba(255, 255, 255, 0.92);
+        font-size: 15px;
+        letter-spacing: 1px;
+        text-shadow: 0 1px 8px rgba(0, 0, 0, 0.2);
+      }
+
+      .main-card {
+        z-index: 10;
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: 28px;
+        padding: 48px 44px;
+        max-width: 460px;
+        width: 90%;
+        text-align: center;
+        box-shadow:
+          0 20px 60px rgba(0, 0, 0, 0.25),
+          inset 0 1px 0 rgba(255, 255, 255, 0.4);
+        position: relative;
+      }
+
+      .card-title {
+        font-size: 42px;
+        color: #fff;
+        margin-bottom: 28px;
+        text-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+      }
+
+      .message-area {
+        min-height: 80px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 32px;
+      }
+
+      .message-text {
+        font-size: 22px;
+        color: #fff;
+        line-height: 1.5;
+        text-shadow: 0 1px 8px rgba(0, 0, 0, 0.2);
+        opacity: 0;
+        transition: opacity 0.5s ease;
+        font-style: italic;
+      }
+      .message-text.visible {
+        opacity: 1;
+      }
+
+      .typing-cursor {
+        display: inline-block;
+        width: 2px;
+        height: 1.1em;
+        background: #fff;
+        margin-left: 2px;
+        vertical-align: middle;
+        animation: blink 0.7s step-end infinite;
+      }
+      @keyframes blink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0;
+        }
+      }
+
+      .tap-btn {
+        background: linear-gradient(135deg, #ff758c, #ff4d6d);
+        color: #fff;
+        border: none;
+        border-radius: 50px;
+        padding: 16px 40px;
+        font-size: 18px;
+        cursor: pointer;
+        box-shadow: 0 6px 24px rgba(255, 75, 110, 0.5);
+        transition:
+          transform 0.15s,
+          box-shadow 0.15s;
+        font-family: "Georgia", serif;
+        letter-spacing: 0.5px;
+      }
+      .tap-btn:hover {
+        transform: scale(1.06);
+        box-shadow: 0 8px 32px rgba(255, 75, 110, 0.65);
+      }
+      .tap-btn:active {
+        transform: scale(0.97);
+      }
+
+      .question-section {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+      }
+      .question-text {
+        font-size: 24px;
+        color: #fff;
+        text-shadow: 0 1px 8px rgba(0, 0, 0, 0.2);
+        margin-bottom: 8px;
+      }
+      .answer-btns {
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .yes-btn {
+        background: linear-gradient(135deg, #ff758c, #ff4d6d);
+        color: #fff;
+        border: none;
+        border-radius: 50px;
+        padding: 14px 38px;
+        font-size: 18px;
+        cursor: pointer;
+        box-shadow: 0 6px 24px rgba(255, 75, 110, 0.5);
+        transition:
+          transform 0.15s,
+          box-shadow 0.15s;
+        font-family: "Georgia", serif;
+      }
+      .yes-btn:hover {
+        transform: scale(1.08);
+        box-shadow: 0 8px 32px rgba(255, 75, 110, 0.7);
+      }
+
+      .no-btn {
+        background: rgba(255, 255, 255, 0.2);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        border-radius: 50px;
+        padding: 14px 38px;
+        font-size: 18px;
+        cursor: pointer;
+        transition: transform 0.1s;
+        font-family: "Georgia", serif;
+        position: relative;
+      }
+
+      .success-section {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+      }
+      .success-text {
+        font-size: 36px;
+        color: #fff;
+        text-shadow: 0 2px 16px rgba(0, 0, 0, 0.2);
+        animation: pulse 1s ease-in-out infinite alternate;
+      }
+      .success-sub {
+        font-size: 18px;
+        color: rgba(255, 255, 255, 0.85);
+      }
+      @keyframes pulse {
+        from {
+          transform: scale(1);
+        }
+        to {
+          transform: scale(1.06);
+        }
+      }
+
+      .music-btn {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        z-index: 100;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.25);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        color: #fff;
+        font-size: 22px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition:
+          background 0.2s,
+          transform 0.15s;
+        backdrop-filter: blur(8px);
+      }
+      .music-btn:hover {
+        background: rgba(255, 255, 255, 0.4);
+        transform: scale(1.1);
+      }
+
+      footer {
+        z-index: 10;
+        padding: 12px 24px 20px;
+        text-align: center;
+        width: 100%;
+      }
+      footer p {
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 13px;
+        font-style: italic;
+        letter-spacing: 0.5px;
+      }
+
+      @media (max-width: 480px) {
+        .main-card {
+          padding: 36px 24px;
+        }
+        .card-title {
+          font-size: 34px;
+        }
+        .message-text {
+          font-size: 18px;
+        }
+        .success-text {
+          font-size: 28px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="hearts-container" id="heartsContainer"></div>
+
+    <header>
+      <p>Made with ❤️ just for you</p>
+    </header>
+
+    <div class="main-card" id="mainCard">
+      <div class="card-title">Hey 😊</div>
+
+      <div class="message-area" id="messageArea">
+        <p class="message-text" id="msgText"></p>
+      </div>
+
+      <button class="tap-btn" id="tapBtn" onclick="nextMessage()">
+        Tap Here ❤️
+      </button>
+
+      <div class="question-section" id="questionSection">
+        <p class="question-text">Do you like me? 😳</p>
+        <div class="answer-btns">
+          <button class="yes-btn" onclick="onYes()">YES 💖</button>
+          <button
+            class="no-btn"
+            id="noBtn"
+            onclick="onNo()"
+            onmousemove="moveNoBtn(event)"
+          >
+            NO 😅
+          </button>
+        </div>
+      </div>
+
+      <div class="success-section" id="successSection">
+        <div class="success-text">Yayyyy 💖🥰</div>
+        <p class="success-sub">I knew it! You make me so happy 🌸</p>
+      </div>
+    </div>
+
+    <button
+      class="music-btn"
+      id="musicBtn"
+      onclick="toggleMusic()"
+      title="Toggle music"
+    >
+      🎵
+    </button>
+
+    <footer>
+      <p>Every moment with you is a treasure 🌹 You mean the world to me.</p>
+    </footer>
+
+    <script>
+      const messages = [
+        "You are really special to me ❤️",
+        "Whenever I talk to you, I smile 😊",
+        "You make my day better 💫",
+        "I wanted to tell you something...",
+        "I like you 💖",
+      ];
+      let step = 0;
+      let typing = false;
+      let isMobile = /Mobi|Android|iPhone/i.test(navigator.userAgent);
+
+      function typeText(el, text, cb) {
+        typing = true;
+        el.innerHTML = "";
+        el.classList.remove("visible");
+        void el.offsetWidth;
+        el.classList.add("visible");
+        let i = 0;
+        const cursor = document.createElement("span");
+        cursor.className = "typing-cursor";
+        el.appendChild(cursor);
+
+        function type() {
+          if (i < text.length) {
+            el.insertBefore(document.createTextNode(text[i]), cursor);
+            i++;
+            setTimeout(type, 45 + Math.random() * 30);
+          } else {
+            setTimeout(() => {
+              cursor.remove();
+              typing = false;
+              if (cb) cb();
+            }, 300);
+          }
+        }
+        type();
+      }
+
+      function nextMessage() {
+        if (typing) return;
+        if (step < messages.length) {
+          const el = document.getElementById("msgText");
+          typeText(el, messages[step]);
+          step++;
+          if (step === messages.length) {
+            document.getElementById("tapBtn").textContent = "Continue... 💭";
+          }
+        } else {
+          showQuestion();
+        }
+      }
+
+      function showQuestion() {
+        const btn = document.getElementById("tapBtn");
+        btn.style.transition = "opacity 0.35s";
+        btn.style.opacity = "0";
+        setTimeout(() => {
+          btn.style.display = "none";
+          const qs = document.getElementById("questionSection");
+          qs.style.display = "flex";
+          qs.style.opacity = "0";
+          qs.style.transition = "opacity 0.5s";
+          void qs.offsetWidth;
+          qs.style.opacity = "1";
+          document.getElementById("messageArea").style.display = "none";
+        }, 400);
+      }
+
+      function onYes() {
+        const qs = document.getElementById("questionSection");
+        qs.style.transition = "opacity 0.3s";
+        qs.style.opacity = "0";
+        setTimeout(() => {
+          qs.style.display = "none";
+          const ss = document.getElementById("successSection");
+          ss.style.display = "flex";
+          ss.style.opacity = "0";
+          ss.style.transition = "opacity 0.5s";
+          void ss.offsetWidth;
+          ss.style.opacity = "1";
+          launchCelebration();
+        }, 350);
+      }
+
+      function onNo() {
+        if (isMobile) {
+          const btn = document.getElementById("noBtn");
+          btn.style.transition = "opacity 0.3s, transform 0.3s";
+          btn.style.opacity = "0";
+          btn.style.transform = "scale(0)";
+          setTimeout(() => btn.remove(), 400);
+        }
+      }
+
+      function moveNoBtn(e) {
+        if (isMobile) return;
+        const btn = document.getElementById("noBtn");
+        if (!btn) return;
+        const card = document
+          .getElementById("mainCard")
+          .getBoundingClientRect();
+        const bw = btn.offsetWidth,
+          bh = btn.offsetHeight;
+        const maxX = card.width - bw - 10;
+        const maxY = card.height - bh - 10;
+        const rx = Math.random() * maxX;
+        const ry = Math.random() * maxY;
+        btn.style.position = "absolute";
+        btn.style.left = rx + "px";
+        btn.style.top = ry + "px";
+        btn.style.transition = "left 0.08s, top 0.08s";
+      }
+
+      function launchCelebration() {
+        for (let i = 0; i < 24; i++) {
+          setTimeout(() => spawnHeart(true), i * 80);
+        }
+      }
+
+      function spawnHeart(burst) {
+        const c = document.getElementById("heartsContainer");
+        const h = document.createElement("div");
+        h.className = "floating-heart";
+        const hearts = ["❤️", "💖", "💗", "💕", "💓", "💞", "🌸", "✨"];
+        h.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+        const size = burst ? 22 + Math.random() * 20 : 14 + Math.random() * 16;
+        h.style.fontSize = size + "px";
+        h.style.left = Math.random() * 100 + "%";
+        const dur = burst ? 2 + Math.random() * 2 : 5 + Math.random() * 8;
+        h.style.animationDuration = dur + "s";
+        h.style.animationDelay = burst ? "0s" : Math.random() * 4 + "s";
+        c.appendChild(h);
+        setTimeout(() => h.remove(), (dur + 4) * 1000);
+      }
+
+      function startHearts() {
+        for (let i = 0; i < 12; i++) spawnHeart(false);
+        setInterval(() => spawnHeart(false), 1200);
+      }
+
+      // Soft background music using Web Audio API
+      let audioCtx = null;
+      let musicPlaying = false;
+      let musicInterval = null;
+      const notes = [261.63, 293.66, 329.63, 349.23, 392, 440, 493.88, 523.25];
+      const melody = [4, 5, 6, 7, 5, 6, 4, 3, 5, 4, 6, 5, 7, 6, 5, 4];
+      let noteIdx = 0;
+
+      function playNote(freq, when, dur) {
+        if (!audioCtx) return;
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.connect(g);
+        g.connect(audioCtx.destination);
+        o.type = "sine";
+        o.frequency.value = freq;
+        g.gain.setValueAtTime(0, when);
+        g.gain.linearRampToValueAtTime(0.08, when + 0.02);
+        g.gain.linearRampToValueAtTime(0, when + dur - 0.02);
+        o.start(when);
+        o.stop(when + dur);
+      }
+
+      function toggleMusic() {
+        const btn = document.getElementById("musicBtn");
+        if (!audioCtx)
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (musicPlaying) {
+          clearInterval(musicInterval);
+          musicPlaying = false;
+          btn.textContent = "🎵";
+        } else {
+          musicPlaying = true;
+          btn.textContent = "🔇";
+          function playNext() {
+            if (!musicPlaying) return;
+            const freq = notes[melody[noteIdx % melody.length]];
+            playNote(freq, audioCtx.currentTime, 0.38);
+            noteIdx++;
+          }
+          playNext();
+          musicInterval = setInterval(playNext, 420);
+        }
+      }
+
+      startHearts();
+    </script>
+  </body>
+</html>
